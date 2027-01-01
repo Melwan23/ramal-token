@@ -4,8 +4,8 @@
   "description": "Prediksi sisa dan jadwal habis token listrik prabayar secara offline tanpa ribet.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#f8fafc",
-  "theme_color": "#0284c7",
+  "background_color": "#0B0F19",
+  "theme_color": "#0B0F19",
   "orientation": "portrait",
   "icons": [
     {

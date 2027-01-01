@@ -1,28 +1,29 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0284c7" />
+  <meta name="theme-color" content="#0B0F19" />
   <title>Ramal Token</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="css/style.css" />
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex justify-center">
+<body class="min-h-screen flex justify-center bg-[#0B0F19] text-[#F8FAFC]">
 
-  <!-- Container Mobile-First -->
-  <div class="w-full max-w-md min-h-screen bg-white shadow-sm flex flex-col relative pb-24">
+  <div class="w-full max-w-md min-h-screen bg-[#0B0F19] flex flex-col relative pb-24">
 
     <!-- Header -->
-    <header class="px-5 pt-6 pb-4 flex items-center justify-between border-b border-slate-100">
+    <header class="px-5 pt-6 pb-4 flex items-center justify-between border-b border-[#1E293B]">
       <div>
-        <h1 class="text-xl font-extrabold text-sky-600 tracking-tight">Ramal Token</h1>
-        <p id="label-daya" class="text-xs text-slate-500 font-medium">900 VA Non-Subsidi • Estimasi Otomatis</p>
+        <h1 class="text-xl font-extrabold tracking-tight text-[#F8FAFC]">
+          Ramal <span class="text-[#00E5FF]">Token</span>
+        </h1>
+        <p id="label-daya" class="text-xs text-[#94A3B8] font-medium mt-0.5">900 VA Non-Subsidi</p>
       </div>
-      <button id="btn-settings" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition" title="Pengaturan">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <button id="btn-settings" class="p-2.5 rounded-xl bg-[#131B2E] border border-[#1E293B] text-[#94A3B8] hover:text-[#00E5FF] hover:border-[#00E5FF]/40 transition" title="Pengaturan">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
           <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
         </svg>
@@ -32,50 +33,86 @@
     <!-- Konten Utama -->
     <main class="px-5 py-5 space-y-5 flex-1">
 
-      <!-- Hero Status Prediksi -->
-      <section id="hero-card" class="rounded-2xl p-5 bg-sky-600 text-white shadow-sm">
-        <p class="text-xs font-semibold uppercase tracking-wider text-sky-100">Estimasi Token Habis</p>
-        <h2 id="hero-date" class="text-2xl font-extrabold mt-1">Belum ada data</h2>
-        <p id="hero-sub" class="text-sm text-sky-100 mt-1">Catat sisa kWh di meteran pertamamu dulu.</p>
-        <div class="mt-4 pt-3 border-t border-white/20 flex items-center justify-between text-xs font-medium">
-          <span>Sisa Terakhir: <strong id="hero-kwh">- kWh</strong></span>
-          <span>Rata-rata: <strong id="hero-rate">- kWh/hari</strong></span>
+      <!-- Main Overview Card -->
+      <section id="hero-card" class="energy-card energy-glow p-5 transition-all">
+        <div class="flex items-center justify-between">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">Estimasi Token Habis</p>
+          <span id="status-badge" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#00E5FF]/10 text-[#00E5FF]">Siap</span>
+        </div>
+        <h2 id="hero-date" class="text-2xl font-extrabold mt-2 text-[#F8FAFC] tabular-nums">Belum ada data</h2>
+        <p id="hero-sub" class="text-xs text-[#94A3B8] mt-1">Catat sisa kWh di meteran pertamamu dulu.</p>
+        <div class="mt-4 pt-4 border-t border-[#1E293B] grid grid-cols-2 gap-3 text-xs">
+          <div>
+            <span class="text-[#94A3B8] block text-[11px]">Sisa Terakhir</span>
+            <strong id="hero-kwh" class="text-sm font-bold text-[#F8FAFC] tabular-nums">- kWh</strong>
+          </div>
+          <div>
+            <span class="text-[#94A3B8] block text-[11px]">Rata-rata Harian</span>
+            <strong id="hero-rate" class="text-sm font-bold text-[#00E5FF] tabular-nums">- kWh/hari</strong>
+          </div>
         </div>
       </section>
 
-      <!-- Tombol Aksi Utama -->
+      <!-- Action Buttons -->
       <section class="grid grid-cols-2 gap-3">
-        <button id="btn-open-catat" class="py-3.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-sm transition active:scale-95">
+        <button id="btn-open-catat" class="btn-cyan py-3.5 px-4 rounded-2xl font-bold text-sm transition active:scale-95">
           + Catat Sisa kWh
         </button>
-        <button id="btn-open-topup" class="py-3.5 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-sm transition active:scale-95">
+        <button id="btn-open-topup" class="py-3.5 px-4 rounded-2xl bg-[#131B2E] border border-[#00E676]/40 text-[#00E676] hover:bg-[#00E676]/10 font-bold text-sm transition active:scale-95">
           + Isi Token
         </button>
       </section>
 
-      <!-- Grafik Canvas -->
-      <section class="bg-slate-50 rounded-2xl p-4 border border-slate-100">
-        <div class="flex items-center justify-between mb-2">
-          <h3 class="text-sm font-bold text-slate-700">Grafik & Proyeksi</h3>
-          <span class="text-[11px] text-slate-400">Garis putus = prediksi</span>
+      <!-- Grafik & Filter Periode -->
+      <section class="energy-card p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-[#F8FAFC]">Grafik & Proyeksi</h3>
+          <div class="flex items-center gap-1 bg-[#0B0F19] p-1 rounded-xl border border-[#1E293B] text-[10px] font-bold">
+            <button data-period="7" class="px-2 py-1 rounded-lg bg-[#00E5FF]/15 text-[#00E5FF]">7H</button>
+            <button data-period="30" class="px-2 py-1 rounded-lg text-[#94A3B8]">30H</button>
+            <button data-period="all" class="px-2 py-1 rounded-lg text-[#94A3B8]">Semua</button>
+          </div>
         </div>
         <canvas id="kwh-chart" class="w-full h-44 block"></canvas>
       </section>
 
-      <!-- Riwayat Terakhir -->
+      <!-- Riwayat Catatan -->
       <section>
-        <h3 class="text-sm font-bold text-slate-700 mb-3">Riwayat Catatan</h3>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-[#F8FAFC]">Riwayat Terbaru</h3>
+          <button class="text-xs font-semibold text-[#00E5FF] hover:text-[#38BDF8]">Lihat Semua →</button>
+        </div>
         <ul id="history-list" class="space-y-2.5">
-          <li class="text-xs text-slate-400 text-center py-6 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+          <li class="text-xs text-[#94A3B8] text-center py-6 energy-card border-dashed">
             Belum ada catatan. Tekan tombol di atas untuk mulai!
           </li>
         </ul>
       </section>
 
     </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-[#131B2E]/95 backdrop-blur border-t border-[#1E293B] px-4 py-2.5 grid grid-cols-4 gap-1 z-40">
+      <button data-tab="home" class="flex flex-col items-center gap-1 text-[#00E5FF]">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span class="text-[10px] font-bold">Beranda</span>
+      </button>
+      <button data-tab="stats" class="flex flex-col items-center gap-1 text-[#94A3B8] hover:text-[#F8FAFC]">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        <span class="text-[10px] font-medium">Statistik</span>
+      </button>
+      <button data-tab="history" class="flex flex-col items-center gap-1 text-[#94A3B8] hover:text-[#F8FAFC]">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span class="text-[10px] font-medium">Riwayat</span>
+      </button>
+      <button data-tab="settings" class="flex flex-col items-center gap-1 text-[#94A3B8] hover:text-[#F8FAFC]">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span class="text-[10px] font-medium">Pengaturan</span>
+      </button>
+    </nav>
+
   </div>
 
-  <!-- Scripts -->
   <script src="js/config.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/math.js"></script>

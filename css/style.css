@@ -1,13 +1,47 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
+:root {
+  --bg-main: #0B0F19;
+  --surface: #131B2E;
+  --border: #1E293B;
+  --accent: #00E5FF;
+  --accent-hover: #38BDF8;
+  --text-main: #F8FAFC;
+  --text-muted: #94A3B8;
+  --safe: #00E676;
+  --warning: #FFB300;
+  --danger: #FF3D57;
+}
+
 body {
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-main);
+  color: var(--text-main);
   -webkit-tap-highlight-color: transparent;
 }
 
+.energy-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+}
+
+.energy-glow {
+  box-shadow: 0 0 28px rgba(0, 229, 255, 0.12);
+}
+
+.btn-cyan {
+  background-color: var(--accent);
+  color: #0B0F19;
+  box-shadow: 0 4px 16px rgba(0, 229, 255, 0.22);
+}
+.btn-cyan:hover {
+  background-color: var(--accent-hover);
+}
+
 .modal-backdrop {
-  background-color: rgba(15, 23, 42, 0.45);
-  backdrop-filter: blur(4px);
+  background-color: rgba(11, 15, 25, 0.75);
+  backdrop-filter: blur(6px);
 }
 
 .sheet-enter {
@@ -15,12 +49,6 @@ body {
 }
 
 @keyframes slideUp {
-  from {
-    transform: translateY(100%);
-    opacity: 0.7;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
+  from { transform: translateY(100%); opacity: 0.7; }
+  to { transform: translateY(0); opacity: 1; }
 }

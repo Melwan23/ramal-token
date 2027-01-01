@@ -3,9 +3,24 @@ let chartState = {
   prediction: null,
   points: [], // Menyimpan semua titik (riwayat + titik proyeksi 0 kWh)
   activeIndex: null,
-  pad: { top: 18, right: 16, bottom: 26, left: 38 },
+  pad: { top: 22, right: 16, bottom: 26, left: 38 },
   toX: null,
   toY: null
+};
+
+const CHART_COLORS = {
+  surface: '#131B2E',
+  border: '#1E293B',
+  cyan: '#00E5FF',
+  cyanSoft: 'rgba(0, 229, 255, 0.16)',
+  cyanFade: 'rgba(0, 229, 255, 0)',
+  safe: '#00E676',
+  warning: '#FFB300',
+  danger: '#FF3D57',
+  textMain: '#F8FAFC',
+  textMuted: '#94A3B8',
+  tooltipBg: 'rgba(19, 27, 46, 0.95)',
+  crosshair: 'rgba(148, 163, 184, 0.55)'
 };
 
 function drawKwhChart(canvasId, prediction, activeIndex = null) {
@@ -16,6 +31,8 @@ function drawKwhChart(canvasId, prediction, activeIndex = null) {
   // Biar tajam di layar HP (DPR)
   const dpr = window.devicePixelRatio || 1;
   const rect = canvas.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return;
+
   canvas.width = rect.width * dpr;
   canvas.height = rect.height * dpr;
   ctx.scale(dpr, dpr);
@@ -27,7 +44,7 @@ function drawKwhChart(canvasId, prediction, activeIndex = null) {
   const { cycleLogs, runOutDate, latestKwh } = prediction;
 
   if (!cycleLogs || cycleLogs.length === 0) {
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = CHART_COLORS.textMuted;
     ctx.font = '12px Plus Jakarta Sans, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('Grafik muncul setelah kamu mencatat sisa kWh', W / 2, H / 2);
@@ -48,6 +65,10 @@ function drawKwhChart(canvasId, prediction, activeIndex = null) {
 
   const toX = (t) => pad.left + ((t - minT) / spanT) * plotW;
   const toY = (kwh) => pad.top + plotH - (Math.max(0, kwh) / maxKwh) * plotH;
+
+  const projectionColor = prediction.status === 'danger'
+    ? CHART_COLORS.danger
+    : CHART_COLORS.warning;
 
   // Simpan daftar titik untuk deteksi sentuhan / klik
   const points = cycleLogs.map((p) => ({
@@ -73,9 +94,9 @@ function drawKwhChart(canvasId, prediction, activeIndex = null) {
   bindChartEvents(canvas);
 
   // Grid horizontal tipis
-  ctx.strokeStyle = '#e2e8f0';
+  ctx.strokeStyle = CHART_COLORS.border;
   ctx.lineWidth = 1;
-  ctx.fillStyle = '#94a3b8';
+  ctx.fillStyle = CHART_COLORS.textMuted;
   ctx.font = '10px Plus Jakarta Sans, sans-serif';
   ctx.textAlign = 'right';
 
@@ -89,11 +110,34 @@ function drawKwhChart(canvasId, prediction, activeIndex = null) {
     ctx.fillText(`${Math.round(val)}`, pad.left - 6, y + 3);
   });
 
-  // Garis riwayat asli (solid biru)
+  // Area gradient lembut di bawah garis riwayat
+  if (cycleLogs.length > 1) {
+    const firstX = toX(cycleLogs[0].timestamp);
+    const lastX = toX(cycleLogs[cycleLogs.length - 1].timestamp);
+    const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
+    grad.addColorStop(0, CHART_COLORS.cyanSoft);
+    grad.addColorStop(1, CHART_COLORS.cyanFade);
+
+    ctx.beginPath();
+    cycleLogs.forEach((p, idx) => {
+      const x = toX(p.timestamp);
+      const y = toY(p.kwh);
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.lineTo(lastX, pad.top + plotH);
+    ctx.lineTo(firstX, pad.top + plotH);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+  }
+
+  // Garis riwayat utama (cyan solid)
   ctx.beginPath();
-  ctx.strokeStyle = '#0284c7';
+  ctx.strokeStyle = CHART_COLORS.cyan;
   ctx.lineWidth = 2.5;
   ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
   cycleLogs.forEach((p, idx) => {
     const x = toX(p.timestamp);
     const y = toY(p.kwh);
@@ -107,7 +151,7 @@ function drawKwhChart(canvasId, prediction, activeIndex = null) {
     const last = cycleLogs[cycleLogs.length - 1];
     ctx.save();
     ctx.setLineDash([5, 4]);
-    ctx.strokeStyle = prediction.status === 'danger' ? '#dc2626' : '#f59e0b';
+    ctx.strokeStyle = projectionColor;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(toX(last.timestamp), toY(last.kwh));
@@ -118,29 +162,31 @@ function drawKwhChart(canvasId, prediction, activeIndex = null) {
     // Label tanggal habis di sumbu X
     const endX = toX(runOutDate.getTime());
     const endLabel = runOutDate.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
-    ctx.fillStyle = '#475569';
+    ctx.fillStyle = CHART_COLORS.textMuted;
+    ctx.font = '10px Plus Jakarta Sans, sans-serif';
     ctx.textAlign = 'right';
     ctx.fillText(endLabel, endX, H - 8);
   }
 
   // Label tanggal awal
   const startLabel = new Date(minT).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
-  ctx.fillStyle = '#64748b';
+  ctx.fillStyle = CHART_COLORS.textMuted;
+  ctx.font = '10px Plus Jakarta Sans, sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText(startLabel, pad.left, H - 8);
 
   // Gambar semua titik data
   points.forEach((pt, idx) => {
     const isActive = idx === activeIndex;
-    let color = '#0284c7';
-    if (pt.type === 'Isi Token') color = '#10b981';
-    if (pt.type === 'Prediksi Habis') color = prediction.status === 'danger' ? '#dc2626' : '#f59e0b';
+    let color = CHART_COLORS.cyan;
+    if (pt.type === 'Isi Token') color = CHART_COLORS.safe;
+    if (pt.type === 'Prediksi Habis') color = projectionColor;
 
     if (isActive) {
       // Crosshair vertikal
       ctx.save();
       ctx.setLineDash([3, 3]);
-      ctx.strokeStyle = '#94a3b8';
+      ctx.strokeStyle = CHART_COLORS.crosshair;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(pt.x, pad.top);
@@ -151,22 +197,22 @@ function drawKwhChart(canvasId, prediction, activeIndex = null) {
       // Lingkaran halo
       ctx.fillStyle = color + '33';
       ctx.beginPath();
-      ctx.arc(pt.x, pt.y, 9, 0, Math.PI * 2);
+      ctx.arc(pt.x, pt.y, 10, 0, Math.PI * 2);
       ctx.fill();
     }
 
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.arc(pt.x, pt.y, isActive ? 5 : 4, 0, Math.PI * 2);
+    ctx.arc(pt.x, pt.y, isActive ? 5 : 3.8, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = CHART_COLORS.surface;
+    ctx.lineWidth = 1.6;
     ctx.stroke();
   });
 
   // Gambar kotak tooltip kalau ada titik yang aktif
   if (activeIndex !== null && points[activeIndex]) {
-    drawTooltip(ctx, points[activeIndex], W, H);
+    drawTooltip(ctx, points[activeIndex], W);
   }
 }
 
@@ -183,9 +229,9 @@ function drawTooltip(ctx, pt, W) {
   ctx.font = '10px Plus Jakarta Sans, sans-serif';
   const w2 = ctx.measureText(line2).width;
 
-  const boxW = Math.max(w1, w2) + 16;
-  const boxH = 38;
-  const boxR = 8;
+  const boxW = Math.max(w1, w2) + 18;
+  const boxH = 40;
+  const boxR = 10;
 
   // Atur posisi agar tidak keluar dari pinggir layar grafik
   let bx = pt.x - boxW / 2;
@@ -195,21 +241,28 @@ function drawTooltip(ctx, pt, W) {
   let by = pt.y - boxH - 12;
   if (by < 4) by = pt.y + 12; // Kalau terlalu atas, taruh di bawah titik
 
-  // Background gelap rounded
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+  // Background gelap dengan border tipis
+  ctx.fillStyle = CHART_COLORS.tooltipBg;
+  ctx.strokeStyle = CHART_COLORS.border;
+  ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.roundRect(bx, by, boxW, boxH, boxR);
+  if (typeof ctx.roundRect === 'function') {
+    ctx.roundRect(bx, by, boxW, boxH, boxR);
+  } else {
+    ctx.rect(bx, by, boxW, boxH);
+  }
   ctx.fill();
+  ctx.stroke();
 
   // Teks dalam tooltip
   ctx.textAlign = 'left';
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = CHART_COLORS.textMain;
   ctx.font = 'bold 11px Plus Jakarta Sans, sans-serif';
-  ctx.fillText(line1, bx + 8, by + 15);
+  ctx.fillText(line1, bx + 9, by + 16);
 
-  ctx.fillStyle = '#cbd5e1';
+  ctx.fillStyle = CHART_COLORS.textMuted;
   ctx.font = '10px Plus Jakarta Sans, sans-serif';
-  ctx.fillText(line2, bx + 8, by + 29);
+  ctx.fillText(line2, bx + 9, by + 30);
 }
 
 function findNearestPointIndex(clientX, canvas) {
