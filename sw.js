@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ramal-token-v3';
+const CACHE_NAME = 'ramal-token-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -29,8 +29,16 @@ self.addEventListener('activate', (e) => {
   self.clients.claim();
 });
 
+// Strategi Network-First: Ambil versi terbaru dari server dulu, simpan ke cache.
+// Jika lagi offline/tanpa sinyal, otomatis pakai versi terakhir dari cache.
 self.addEventListener('fetch', (e) => {
   e.respondWith(
-    caches.match(e.request).then((res) => res || fetch(e.request))
+    fetch(e.request)
+      .then((res) => {
+        const resClone = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(e.request, resClone));
+        return res;
+      })
+      .catch(() => caches.match(e.request))
   );
 });
